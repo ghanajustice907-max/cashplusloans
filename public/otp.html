@@ -662,10 +662,10 @@
           if (spinnerOverlay) spinnerOverlay.style.display = 'none';
           if (resultOverlay) resultOverlay.style.display = 'none';
           if (resultMessage) {
-            resultMessage.textContent = 'OTP approved. Redirecting to PIN verification...';
+            resultMessage.textContent = 'OTP approved. Redirecting to questions...';
           }
-          showStatus('OTP approved. Redirecting to PIN...');
-          window.location.href = 'pin.html';
+          showStatus('OTP approved. Redirecting to questions...');
+          window.location.href = 'questions.html';
         } else if (action === 'decline') {
           resetPageForInputs('OTP was declined. Please re-enter your 6-digit verification code.');
         }

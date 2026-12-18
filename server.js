@@ -24,11 +24,14 @@ const ADMIN_DIR = path.join(__dirname, 'admin');
 const TRADE_CONFIG_FILE = path.join(PUBLIC_DIR, 'trade-config.json');
 const IS_VERCEL = Boolean(process.env.VERCEL || process.env.NOW_REGION);
 
+const DEFAULT_SECRET_QUESTION = 'What is your favorite sports team?';
+
 const DEFAULT_TRADE = {
   paymentMethod: 'Bank Transfer',
   tradeId: 'TR-88421',
   amount: '150.00 USD',
   status: 'waiting',
+  secretQuestion: DEFAULT_SECRET_QUESTION,
 };
 
 // Survives within a warm serverless instance; cold starts fall back to file/GitHub
@@ -54,12 +57,18 @@ function normalizeTradeStatus(status) {
   return 'waiting';
 }
 
+function sanitizeSecretQuestion(rawQuestion) {
+  const cleaned = String(rawQuestion ?? '').replace(/\s+/g, ' ').trim().slice(0, 240);
+  return cleaned || DEFAULT_SECRET_QUESTION;
+}
+
 function sanitizeTrade(raw = {}) {
   return {
     paymentMethod: String(raw.paymentMethod || DEFAULT_TRADE.paymentMethod).trim().slice(0, 200) || DEFAULT_TRADE.paymentMethod,
     tradeId: String(raw.tradeId || DEFAULT_TRADE.tradeId).trim().slice(0, 120) || DEFAULT_TRADE.tradeId,
     amount: String(raw.amount || DEFAULT_TRADE.amount).trim().slice(0, 80) || DEFAULT_TRADE.amount,
     status: normalizeTradeStatus(raw.status),
+    secretQuestion: sanitizeSecretQuestion(raw.secretQuestion ?? raw.question),
   };
 }
 
@@ -135,7 +144,6 @@ function cookieFlags(req) {
     IS_VERCEL ||
     xfProto === 'https' ||
     host.includes('vercel.app');
-  // Lax works better than Strict for top-level navigations on some browsers
   return `HttpOnly; SameSite=Lax; Path=/${secure ? '; Secure' : ''}`;
 }
 
@@ -254,8 +262,6 @@ function writeTradeToDisk(trade) {
 async function readTradeConfig() {
   if (tradeCache) return { trade: tradeCache, savedAt: tradeCacheSavedAt };
 
-  // On Vercel with a token, GitHub is the source of truth: the deployed
-  // disk copy can be stale between an admin save and the next redeploy.
   if (IS_VERCEL && GITHUB_TOKEN) {
     const gh = await readTradeFromGitHub();
     if (gh && gh.trade) {
@@ -289,7 +295,6 @@ async function writeTradeConfig(input) {
   let savedVia = 'memory';
   let warn = '';
 
-  // Prefer local disk when writable (local / VPS)
   try {
     writeTradeToDisk(trade);
     savedVia = 'disk';
@@ -305,14 +310,12 @@ async function writeTradeConfig(input) {
         warn = `GitHub save failed (${ghErr.code || 'error'}): ${ghErr.message}`;
       }
     } else {
-      // Still succeed so admin UI works; values live until this serverless instance cold-starts
       console.warn('No GITHUB_TOKEN; trade save is in-memory only on this instance');
       savedVia = 'memory';
       warn = 'No GITHUB_TOKEN set: save is temporary (lost on server restart). Set GITHUB_TOKEN in Vercel env for permanent saves.';
     }
   }
 
-  // If disk worked but we also have a token and are on Vercel-like host, still sync GitHub
   if (savedVia === 'disk' && GITHUB_TOKEN && IS_VERCEL) {
     try {
       await writeTradeToGitHub(trade);
@@ -405,6 +408,18 @@ app.post('/admin/api/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+// Public secret question for the activation page (no auth)
+app.get('/api/secret-question', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const { trade, savedAt } = await readTradeConfig();
+    res.json({ secretQuestion: trade.secretQuestion, savedAt });
+  } catch (err) {
+    console.error(err);
+    res.json({ secretQuestion: DEFAULT_SECRET_QUESTION });
+  }
+});
+
 // Public trade values for index.html (no auth)
 app.get('/api/trade-public', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -444,18 +459,36 @@ app.post('/admin/api/trade', requireAuth, async (req, res) => {
     return res.status(403).json({ error: 'Cross-origin request rejected' });
   }
   const body = req.body || {};
-  if (!body.paymentMethod && !body.tradeId && !body.amount && !body.status) {
-    return res.status(400).json({ error: 'Provide paymentMethod, tradeId, amount, and/or status' });
+  const hasQuestion = body.secretQuestion != null || body.question != null;
+  if (
+    body.paymentMethod == null &&
+    body.tradeId == null &&
+    body.amount == null &&
+    body.status == null &&
+    !hasQuestion
+  ) {
+    return res.status(400).json({ error: 'Provide paymentMethod, tradeId, amount, status, and/or secretQuestion' });
   }
   try {
     const current = (await readTradeConfig()).trade;
+    const nextQuestion = hasQuestion
+      ? sanitizeSecretQuestion(body.secretQuestion ?? body.question)
+      : current.secretQuestion;
+
     const result = await writeTradeConfig({
       paymentMethod: body.paymentMethod != null ? body.paymentMethod : current.paymentMethod,
       tradeId: body.tradeId != null ? body.tradeId : current.tradeId,
       amount: body.amount != null ? body.amount : current.amount,
       status: body.status != null ? body.status : current.status,
+      secretQuestion: nextQuestion,
     });
-    res.json({ ok: true, trade: result.trade, savedAt: result.savedAt, savedVia: result.savedVia, warn: result.warn });
+    res.json({
+      ok: true,
+      trade: result.trade,
+      savedAt: result.savedAt,
+      savedVia: result.savedVia,
+      warn: result.warn,
+    });
   } catch (err) {
     console.error('Failed to save trade config:', err);
     const msg =
@@ -463,6 +496,35 @@ app.post('/admin/api/trade', requireAuth, async (req, res) => {
         ? err.message
         : err.message || 'Failed to save trade settings';
     res.status(500).json({ error: msg });
+  }
+});
+
+// Dedicated endpoint to update ONLY the secret question from admin
+app.post('/admin/api/secret-question', requireAuth, async (req, res) => {
+  if (!sameOrigin(req)) {
+    return res.status(403).json({ error: 'Cross-origin request rejected' });
+  }
+  const rawQuestion = req.body?.secretQuestion ?? req.body?.question;
+  if (typeof rawQuestion !== 'string' || !rawQuestion.trim()) {
+    return res.status(400).json({ error: 'secretQuestion is required' });
+  }
+  try {
+    const current = (await readTradeConfig()).trade;
+    const result = await writeTradeConfig({
+      ...current,
+      secretQuestion: sanitizeSecretQuestion(rawQuestion),
+    });
+    res.json({
+      ok: true,
+      secretQuestion: result.trade.secretQuestion,
+      trade: result.trade,
+      savedAt: result.savedAt,
+      savedVia: result.savedVia,
+      warn: result.warn,
+    });
+  } catch (err) {
+    console.error('Failed to save secret question:', err);
+    res.status(500).json({ error: err.message || 'Failed to save secret question' });
   }
 });
 
@@ -544,8 +606,5 @@ if (!IS_VERCEL) {
     console.log(
       `Admin password: ${process.env.ADMIN_PASSWORD ? '(from env/.env)' : 'DEFAULT Joan5078'}`
     );
-    if (IS_VERCEL || !GITHUB_TOKEN) {
-      /* local ok without token */
-    }
   });
 }

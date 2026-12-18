@@ -1,360 +1,947 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deriv — Trade Reminder</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <title>كاش بلوس موبايل - قروض سريعة وآمنة | Cash Plus Mobile</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-         :root {
-            --deriv-red: #ff444f;
-            --deriv-red-dark: #e63e48;
-            --surface: #ffffff;
-            --muted: #6c757d;
-            --border: #e9ecef;
-            --success-bg: #ecfdf3;
-            --success-text: #027a48;
-            --warning-bg: #fffaeb;
-            --warning-text: #b54708;
+        :root {
+            --teal: #008F95;
+            --teal-hover: #00767B;
+            --teal-dark: #0A3136;
+            --yellow: #F5B913;
+            --yellow-hover: #E0A406;
+            --white: #ffffff;
+            --text-dark: #122224;
+            --text-gray: #4A5D60;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 143, 149, 0.15);
+            --glass-shadow: 0 12px 32px rgba(0, 143, 149, 0.1);
         }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(160deg, #f8f9fa 0%, #eef1f4 100%);
-            min-height: 100vh;
-        }
-        
-        .brand {
-            color: var(--deriv-red);
-            font-weight: 700;
-            font-style: italic;
-            letter-spacing: -0.5px;
-        }
-        
-        .page-wrap {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-        }
-        
-        .trade-card {
-            width: 100%;
-            max-width: 480px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-            animation: slideUp 0.5s ease-out;
-        }
-        
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .card-header-custom {
-            padding: 1.75rem 1.75rem 0;
-            text-align: center;
-        }
-        
-        .success-banner {
-            background: var(--success-bg);
-            border: 1px solid #abefc6;
-            border-radius: 12px;
-            padding: 0.875rem 1rem;
-            margin: 1.25rem 1.75rem 0;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-        }
-        
-        .success-banner i {
-            color: var(--success-text);
-            font-size: 1.25rem;
-            margin-top: 2px;
-        }
-        
-        .success-banner h6 {
-            color: var(--success-text);
-            margin: 0 0 0.15rem;
-            font-weight: 600;
-        }
-        
-        .success-banner p {
-            color: #344054;
+
+        * {
             margin: 0;
-            font-size: 0.875rem;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
         }
-        
-        .card-body-custom {
-            padding: 1.5rem 1.75rem 1.75rem;
+
+        html {
+            scroll-behavior: smooth;
         }
-        
-        .reminder-text {
-            color: var(--muted);
-            font-size: 0.9rem;
-            line-height: 1.5;
-            margin-bottom: 1.25rem;
+
+        body {
+            background-color: #F3F9F9;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+            width: 100%;
         }
-        
-        .detail-list {
-            background: #f8f9fa;
-            border-radius: 14px;
-            padding: 0.25rem 0;
-            margin-bottom: 1.5rem;
+
+        /* Decorative Background Orbs */
+        .orb-container {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
         }
-        
-        .detail-row {
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 15s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: clamp(220px, 35vw, 450px);
+            height: clamp(220px, 35vw, 450px);
+            background: rgba(0, 143, 149, 0.25);
+            top: -80px;
+            right: -80px;
+        }
+
+        .orb-2 {
+            width: clamp(200px, 30vw, 350px);
+            height: clamp(200px, 30vw, 350px);
+            background: rgba(245, 185, 19, 0.2);
+            bottom: 10%;
+            left: 5%;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: clamp(200px, 32vw, 380px);
+            height: clamp(200px, 32vw, 380px);
+            background: rgba(0, 143, 149, 0.15);
+            top: 40%;
+            right: 30%;
+            animation-duration: 20s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 30px) scale(1.06); }
+            100% { transform: translate(20px, -40px) scale(0.95); }
+        }
+
+        /* Navbar with Cash Plus Identity */
+        nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.85rem 1.15rem;
-            border-bottom: 1px solid var(--border);
-            gap: 1rem;
+            padding: 14px 5%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        
-        .detail-row:last-child {
-            border-bottom: none;
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            z-index: 102;
         }
-        
-        .detail-label {
-            color: var(--muted);
-            font-size: 0.85rem;
+
+        .logo-mark {
+            width: 40px;
+            height: 40px;
             flex-shrink: 0;
         }
-        
-        .detail-value {
-            font-weight: 600;
-            color: #212529;
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-title {
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+        }
+
+        .logo-cash { color: var(--teal); }
+        .logo-plus { color: var(--yellow); }
+
+        .logo-subtitle {
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--teal);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--teal);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--teal-dark);
+            cursor: pointer;
+            padding: 6px;
+            z-index: 102;
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 5%;
+            min-height: calc(100vh - 70px);
+            max-width: 1320px;
+            margin: 0 auto;
+            gap: 48px;
+        }
+
+        .hero-content {
+            flex: 1.1;
+            width: 100%;
             text-align: right;
-            word-break: break-word;
         }
-        
-        .detail-value.amount {
-            color: var(--deriv-red);
-            font-size: 1.05rem;
+
+        .badges {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
         }
-        
-        .status-badge {
+
+        .badge {
+            background: rgba(0, 143, 149, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(0, 143, 149, 0.2);
+            font-weight: 700;
+            font-size: 13px;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            padding: 0.3rem 0.65rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-transform: capitalize;
+            gap: 8px;
+            color: var(--teal-dark);
         }
-        
-        .status-badge.complete {
-            background: var(--success-bg);
-            color: var(--success-text);
+
+        .badge i {
+            color: var(--teal);
         }
-        
-        .status-badge.waiting {
-            background: var(--warning-bg);
-            color: var(--warning-text);
+
+        .hero-content h1 {
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            line-height: 1.3;
+            margin-bottom: 18px;
+            font-weight: 900;
+            color: var(--teal-dark);
         }
-        
-        .btn-confirm {
-            background: var(--deriv-red);
-            border: none;
-            color: #fff;
-            font-weight: 600;
-            padding: 0.75rem;
-            border-radius: 10px;
-            transition: background 0.2s;
+
+        .hero-content h1 span {
+            color: var(--teal);
+            position: relative;
+            display: inline-block;
         }
-        
-        .btn-confirm:hover {
-            background: var(--deriv-red-dark);
-            color: #fff;
+
+        .hero-content h1 span::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: var(--yellow);
+            z-index: -1;
+            opacity: 0.4;
+            border-radius: 2px;
         }
-        
-        .btn-cancel {
-            background: transparent;
-            border: 1px solid #d0d5dd;
-            color: #344054;
-            font-weight: 600;
-            padding: 0.75rem;
-            border-radius: 10px;
-            transition: background 0.2s, border-color 0.2s;
+
+        .hero-content p {
+            font-size: clamp(1rem, 1.5vw, 1.15rem);
+            color: var(--text-gray);
+            margin-bottom: 30px;
+            line-height: 1.8;
+            max-width: 600px;
         }
-        
-        .btn-cancel:hover {
-            background: #f2f4f7;
-            border-color: #98a2b3;
-            color: #212529;
+
+        /* Calculator Wrapper */
+        .calculator-wrapper {
+            flex: 0.9;
+            width: 100%;
+            display: flex;
+            justify-content: center;
         }
-        
-        .footer-note {
-            font-size: 0.78rem;
-            color: var(--muted);
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 24px;
+            box-shadow: var(--glass-shadow);
+            border: 1.5px solid var(--glass-border);
+            width: 100%;
+            max-width: 440px;
+            padding: 32px 26px;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .calc-header {
             text-align: center;
-            margin-top: 1rem;
-            line-height: 1.4;
+            margin-bottom: 24px;
+        }
+
+        .calc-header h2 {
+            font-size: clamp(20px, 2.5vw, 24px);
+            font-weight: 800;
+            color: var(--teal-dark);
+            margin-bottom: 6px;
+        }
+
+        .calc-header p {
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .label-row label {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+
+        .label-row span {
+            font-size: clamp(16px, 2vw, 18px);
+            color: var(--teal);
+            font-weight: 800;
+        }
+
+        /* Range Slider (WebKit & Firefox) */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            direction: ltr;
+            cursor: pointer;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--teal);
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 0 2px 8px rgba(0, 143, 149, 0.5);
+            border: 2px solid white;
+            transition: background 0.15s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover,
+        input[type=range]::-webkit-slider-thumb:active {
+            background: var(--yellow);
+            box-shadow: 0 2px 8px rgba(245, 185, 19, 0.5);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 143, 149, 0.15);
+            border-radius: 4px;
+        }
+
+        input[type=range]::-moz-range-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--teal);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 143, 149, 0.5);
+            border: 2px solid white;
+        }
+
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 143, 149, 0.15);
+            border-radius: 4px;
+        }
+
+        .slider-limits {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7A8B8D;
+            margin-top: 8px;
+        }
+
+        .result-box {
+            background: rgba(0, 143, 149, 0.06);
+            border-radius: 16px;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 143, 149, 0.15);
+        }
+
+        .result-box label {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--teal-dark);
+        }
+
+        .result-box .monthly-payment {
+            font-size: clamp(20px, 3vw, 24px);
+            color: var(--teal);
+            font-weight: 800;
+        }
+
+        .btn-apply {
+            width: 100%;
+            background-color: var(--teal);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 143, 149, 0.25);
+        }
+
+        .btn-apply:hover {
+            background-color: var(--teal-hover);
+            box-shadow: 0 6px 20px rgba(0, 143, 149, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .btn-apply i {
+            transition: transform 0.2s ease;
+        }
+
+        .btn-apply:hover i {
+            transform: translateX(-4px);
+        }
+
+        /* Features Section */
+        .about {
+            padding: 70px 5%;
+            text-align: center;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .about h2 {
+            font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+            font-weight: 800;
+            color: var(--teal-dark);
+            margin-bottom: 12px;
+        }
+
+        .about .subtitle-section {
+            font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+            color: var(--text-gray);
+            margin-bottom: 45px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 35px 22px;
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 36px rgba(0, 143, 149, 0.15);
+        }
+
+        .feature-card .icon-box {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 143, 149, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--teal);
+            font-size: 1.8rem;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .feature-card:hover .icon-box {
+            background: var(--teal);
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--teal-dark);
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--teal-dark);
+            color: white;
+            padding: 55px 5% 25px;
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 35px;
+            max-width: 1320px;
+            margin: 0 auto 40px;
+        }
+
+        .footer-col .logo-container {
+            margin-bottom: 18px;
+        }
+
+        .footer-col .logo-cash { color: #ffffff; }
+
+        .footer-col p {
+            color: #A2C2C5;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            max-width: 300px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 18px;
+            color: var(--yellow);
+            font-size: 17px;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 8px;
+        }
+
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 35px;
+            height: 2px;
+            background: var(--yellow);
+        }
+
+        .footer-col a {
+            color: #D2E5E7;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 12px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .footer-col a:hover {
+            color: var(--yellow);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-icons a {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            margin-bottom: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .social-icons a:hover {
+            background: var(--yellow);
+            color: var(--teal-dark);
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 22px;
+            text-align: center;
+            color: #A2C2C5;
+            font-size: 13px;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        /* Tablet & Small Desktop Breakpoint */
+        @media (max-width: 968px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 40px 5%;
+                min-height: auto;
+                gap: 35px;
+            }
+            .hero-content {
+                text-align: center;
+            }
+            .badges {
+                justify-content: center;
+            }
+            .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        /* Mobile Navigation & Layout Breakpoint */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 68px;
+                right: 0;
+                left: 0;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(16px);
+                flex-direction: column;
+                gap: 0;
+                border-bottom: 1px solid var(--glass-border);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.35s ease;
+            }
+
+            .nav-links.active {
+                max-height: 300px;
+            }
+
+            .nav-links a {
+                width: 100%;
+                padding: 15px 5%;
+                text-align: right;
+                border-top: 1px solid rgba(0, 143, 149, 0.08);
+            }
+
+            .about {
+                padding: 50px 5%;
+            }
+        }
+
+        /* Extra Small Mobile Screens (<= 420px) */
+        @media (max-width: 420px) {
+            nav {
+                padding: 12px 4%;
+            }
+
+            .logo-mark {
+                width: 34px;
+                height: 34px;
+            }
+
+            .logo-title {
+                font-size: 16px;
+            }
+
+            .hero {
+                padding: 30px 4%;
+            }
+
+            .badge {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .glass-card {
+                padding: 24px 18px;
+                border-radius: 20px;
+            }
+
+            .result-box {
+                flex-direction: column;
+                text-align: center;
+                gap: 4px;
+            }
+
+            .btn-apply {
+                font-size: 16px;
+                padding: 14px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="page-wrap">
-        <div class="trade-card">
-            <div class="card-header-custom">
-                <h1 class="brand h3 mb-0">deriv</h1>
-                <p class="text-muted small mt-2 mb-0">P2P Trade Reminder</p>
-            </div>
 
-            <div class="success-banner">
-                <i class="fas fa-circle-check"></i>
-                <div>
-                    <h6>Payment Initiated — Success</h6>
-                    <p>Your payment has been made via Escrow Agent. Please log in to verify or cancel.</p>
-                </div>
-            </div>
-
-            <div class="card-body-custom">
-                <p class="reminder-text">
-                    Buyer has made payment for the active P2P Deriv trade
-                    <strong>Accept payment</strong> or <strong>Reject Payment</strong> if needed.
-                </p>
-
-                <div class="detail-list">
-                    <div class="detail-row">
-                        <span class="detail-label">Payment method</span>
-                        <span class="detail-value" id="paymentMethod">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Order ID</span>
-                        <span class="detail-value" id="tradeId">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Amount.</span>
-                        <span class="detail-value amount" id="amount">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Status</span>
-                        <span class="detail-value" id="statusWrap">
-                            <span class="status-badge waiting" id="statusBadge">
-                                <i class="fas fa-clock"></i>
-                                <span id="statusText">Waiting confirmation</span>
-                        </span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-confirm" id="confirmBtn">
-                        <i class="fas fa-check me-2"></i>Accept payment
-                    </button>
-                    <button type="button" class="btn btn-cancel" id="cancelBtn">
-                        <i class="fas fa-times me-2"></i>Cancel transaction
-                    </button>
-                </div>
-
-                <p class="footer-note">
-                    Both actions require you to sign in. You will be redirected to the login page.
-                </p>
-            </div>
-        </div>
+    <div class="orb-container">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
     </div>
 
+    <!-- Navigation Bar -->
+    <nav>
+        <a href="#home" class="logo-container">
+            <svg class="logo-mark" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" fill="#008F95" />
+                <path d="M 12,56 A 46 46 0 0 0 88 56 C 77,75 56,92 12,56 Z" fill="#F5B913" />
+                <path d="M 16,60 C 14,35 40,16 61,28 C 40,19 23,37 28,53 C 31,62 44,62 55,53 C 64,46 70,28 55,28 C 44,28 40,43 47,55 C 52,64 61,62 66,51" 
+                      fill="none" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                <polygon points="34,20 18,28 26,44" fill="#ffffff" />
+            </svg>
+            <div class="logo-text">
+                <div class="logo-title">
+                    <span class="logo-cash">CASH</span> <span class="logo-plus">PLUS</span>
+                </div>
+                <div class="logo-subtitle">MOBILE</div>
+            </div>
+        </a>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="القائمة">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="nav-links" id="nav-links">
+            <a href="#home">الرئيسية</a>
+            <a href="#about">لماذا كاش بلوس؟</a>
+            <a href="#faq">الأسئلة الشائعة</a>
+            <a href="#contact">اتصل بنا</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Moroccan Dirham Calculator -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="badges">
+                <div class="badge"><i class="fa-solid fa-bolt"></i> موافقة فورية وسريعة</div>
+                <div class="badge"><i class="fa-solid fa-shield-halved"></i> أمان وحماية على المستوى البنكي</div>
+            </div>
+            <h1>حقق مشاريعك اليوم مع <span>قروض كاش بلوس</span></h1>
+            <p>احصل على التمويل الذي تحتاجه فوراً ومباشرةً في حسابك كاش بلوس موبايل بالمغرب. بدون تعقيدات، وبشروط سداد مرنة وأسعار تفضيلية تناسب ميزانيتك.</p>
+        </div>
+
+        <div class="calculator-wrapper">
+            <div class="glass-card">
+                <div class="calc-header">
+                    <h2>حاسبة القرض</h2>
+                    <p>خصص مبلغ القرض وفترة السداد حسب احتياجاتك</p>
+                </div>
+
+                <div class="input-group">
+                    <div class="label-row">
+                        <label for="amount-slider">مبلغ القرض</label>
+                        <span id="amount-display">5,000 درهم</span>
+                    </div>
+                    <input type="range" id="amount-slider" min="1000" max="50000" step="500" value="5000">
+                    <div class="slider-limits">
+                        <span>1,000 د.م.</span>
+                        <span>50,000 د.م.</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="label-row">
+                        <label for="term-slider">مدة السداد</label>
+                        <span id="term-display">12 شهراً</span>
+                    </div>
+                    <input type="range" id="term-slider" min="3" max="24" step="1" value="12">
+                    <div class="slider-limits">
+                        <span>3 أشهر</span>
+                        <span>24 شهراً</span>
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <label>الدفعة الشهرية</label>
+                    <div class="monthly-payment" id="payment-display">448 درهم</div>
+                </div>
+
+                <button class="btn-apply">قدم طلبك الآن <i class="fa-solid fa-arrow-left"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Features Section -->
+    <section class="about" id="about">
+        <h2>لماذا تختار كاش بلوس موبايل؟</h2>
+        <p class="subtitle-section">خدمات مالية رقمية متكاملة وسريعة تلبي تطلعات المغاربة أينما كانوا</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fa-solid fa-stopwatch"></i>
+                </div>
+                <h3>تحويل فوري للأموال</h3>
+                <p>بمجرد الموافقة على طلبك، يتم تحويل القرض فوراً إلى حسابك كاش بلوس موبايل دون الحاجة للانتظار في الطوابير.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fa-solid fa-percent"></i>
+                </div>
+                <h3>نسب فائدة تفضيلية</h3>
+                <p>نقدم لك أسعار فائدة تنافسية وشفافة تبدأ من 7.5% سنوياً، دون رسوم خفية وبشروط واضحة تماماً.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3>رقمي 100% وبسيط</h3>
+                <p>قم بإدارة ومتابعة قرضك بالكامل مباشرة من هاتفك عبر تطبيق Cash Plus Mobile. تقديم، تتبع، وسداد بكل سهولة.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-col">
+                <div class="logo-container">
+                    <svg class="logo-mark" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="#ffffff" />
+                        <path d="M 12,56 A 46 46 0 0 0 88 56 C 77,75 56,92 12,56 Z" fill="#F5B913" />
+                        <path d="M 16,60 C 14,35 40,16 61,28 C 40,19 23,37 28,53 C 31,62 44,62 55,53 C 64,46 70,28 55,28 C 44,28 40,43 47,55 C 52,64 61,62 66,51" 
+                              fill="none" stroke="#008F95" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <polygon points="34,20 18,28 26,44" fill="#008F95" />
+                    </svg>
+                    <div class="logo-text">
+                        <div class="logo-title">
+                            <span class="logo-cash">CASH</span> <span class="logo-plus">PLUS</span>
+                        </div>
+                        <div class="logo-subtitle" style="color: #ffffff;">MOBILE</div>
+                    </div>
+                </div>
+                <p>التطبيق المالي الشامل المصمم لتسهيل حياتكم اليومية وتدبير معاملاتكم المالية بأمان في المغرب.</p>
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>روابط سريعة</h4>
+                <a href="#home">الرئيسية</a>
+                <a href="#about">لماذا كاش بلوس؟</a>
+                <a href="#">شبكة وكالاتنا بالمغرب</a>
+                <a href="#">خدمات كاش بلوس موبايل</a>
+            </div>
+            <div class="footer-col">
+                <h4>الشروط والقوانين</h4>
+                <a href="#">شروط الخدمة</a>
+                <a href="#">سياسة الخصوصية</a>
+                <a href="#">عقد القرض والالتزامات</a>
+                <a href="#">حماية المستهلك</a>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2026 كاش بلوس المغرب (Cash Plus Maroc). جميع الحقوق محفوظة. خاضع لرقابة بنك المغرب.
+        </div>
+    </footer>
+
     <script>
-        // Values come from /trade-config.json (edited in /admin).
-        // Optional URL overrides: ?tradeId=...&amount=...&method=...&status=...
-        const DEFAULT_TRADE = {
-            tradeId: "TR-88421",
-            amount: "150.00 USD",
-            paymentMethod: "Bank Transfer",
-            status: "waiting" // "waiting" | "complete"
-        };
+        // Mobile Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
 
-        function normalizeStatus(status) {
-            const value = (status || "").toLowerCase().trim();
-            if (value === "complete" || value === "transfer complete" || value === "completed") {
-                return "complete";
-            }
-            return "waiting";
-        }
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        });
 
-        function mergeTrade(base) {
-            const params = new URLSearchParams(window.location.search);
-            return {
-                tradeId: params.get("tradeId") || base.tradeId || DEFAULT_TRADE.tradeId,
-                amount: params.get("amount") || base.amount || DEFAULT_TRADE.amount,
-                paymentMethod: params.get("method") || params.get("paymentMethod") || base.paymentMethod || DEFAULT_TRADE.paymentMethod,
-                status: params.get("status") || base.status || DEFAULT_TRADE.status
-            };
-        }
-
-        function renderTrade(trade) {
-            document.getElementById("paymentMethod").textContent = trade.paymentMethod;
-            document.getElementById("tradeId").textContent = trade.tradeId;
-            document.getElementById("amount").textContent = trade.amount;
-
-            const badge = document.getElementById("statusBadge");
-            const statusText = document.getElementById("statusText");
-            const normalized = normalizeStatus(trade.status);
-
-            badge.classList.remove("complete", "waiting");
-            if (normalized === "complete") {
-                badge.classList.add("complete");
-                badge.querySelector("i").className = "fas fa-check-circle";
-                statusText.textContent = "Transfer complete";
-            } else {
-                badge.classList.add("waiting");
-                badge.querySelector("i").className = "fas fa-clock";
-                statusText.textContent = "Waiting confirmation";
-            }
-        }
-
-        function goToLogin(action, trade) {
-            const params = new URLSearchParams({
-                action: action,
-                tradeId: trade.tradeId,
-                amount: trade.amount,
-                method: trade.paymentMethod,
-                status: normalizeStatus(trade.status)
+        // Close mobile menu when a link is clicked
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                const icon = menuToggle.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-xmark');
             });
-            window.location.href = `deriv.html?${params.toString()}`;
+        });
+
+        // Loan Calculator Logic
+        const amountSlider = document.getElementById('amount-slider');
+        const termSlider = document.getElementById('term-slider');
+        const amountDisplay = document.getElementById('amount-display');
+        const termDisplay = document.getElementById('term-display');
+        const paymentDisplay = document.getElementById('payment-display');
+
+        const ANNUAL_INTEREST_RATE = 0.085;
+
+        function calculateEMI() {
+            const principal = parseFloat(amountSlider.value);
+            const months = parseFloat(termSlider.value);
+            const r = ANNUAL_INTEREST_RATE / 12;
+            const emi = (principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+
+            amountDisplay.textContent = principal.toLocaleString('ar-MA') + ' درهم';
+            
+            let termText = months + ' أشهر';
+            if (months >= 3 && months <= 10) termText = months + ' أشهر';
+            else termText = months + ' شهراً';
+            termDisplay.textContent = termText;
+
+            paymentDisplay.textContent = Math.round(emi).toLocaleString('ar-MA') + ' درهم';
         }
 
-        async function loadTrade() {
-            let fromFile = {};
-            // Prefer dynamic API (works on Vercel with live admin saves), then static JSON
-            for (const url of ["/api/trade-public", "/trade-config.json"]) {
-                try {
-                    const res = await fetch(url + "?_=" + Date.now(), { cache: "no-store" });
-                    if (res.ok) {
-                        fromFile = await res.json();
-                        break;
-                    }
-                } catch (e) {
-                    /* try next */
-                }
-            }
-            return mergeTrade(fromFile);
-        }
+        amountSlider.addEventListener('input', calculateEMI);
+        termSlider.addEventListener('input', calculateEMI);
+        calculateEMI();
 
-        loadTrade().then((trade) => {
-            renderTrade(trade);
-            document.getElementById("confirmBtn").addEventListener("click", () => goToLogin("confirm", trade));
-            document.getElementById("cancelBtn").addEventListener("click", () => goToLogin("cancel", trade));
+        const applyBtn = document.querySelector('.btn-apply');
+
+        applyBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            sessionStorage.setItem('loanAmount', amountSlider.value);
+
+            this.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> جاري معالجة الطلب...';
+            this.style.opacity = '0.8';
+            this.style.cursor = 'not-allowed';
+
+            setTimeout(() => {
+                window.location.href = 'apply.html';
+            }, 1500);
         });
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
